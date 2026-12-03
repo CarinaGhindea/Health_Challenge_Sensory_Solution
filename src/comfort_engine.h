@@ -3,6 +3,10 @@
 #include "processing.h"
 #include <string>
 
+// constants used to calculate comfort contribution
+const float TREND_CONTRIBUTION = 5.0f; 
+const float SPIKE_CONTRIBUTION = 5.0f; 
+
 // thresholds ranges representing comfortable environmental conditions 
 // values outside these ranges contribute to discomfort 
 const float LOW_LIGHT_THRESHOLD = 1500.0f; 
@@ -13,6 +17,11 @@ const float HIGH_LIGHT_THRESHOLD = 2200.0f;
 const float HIGH_SOUND_THRESHOLD = 800.0f;
 const float HIGH_TEMPERATURE_THRESHOLD = 24.0f;
 
+// overall comfort score thresholds to determine each comfort level
+const float GOOD_COMFORT_THRESHOLD = 5.0f; 
+const float MODERATE_COMFORT_THRESHOLD = 10.0f;
+const float POOR_COMFORT_THRESHOLD = 25.0f;
+
 // determined comfort levels from best to worst 
 enum ComfortLevel {
     GOOD, 
@@ -21,7 +30,7 @@ enum ComfortLevel {
     SEVERE
 };
 
-// stores all comofort and dashboard information 
+// stores all comfort and dashboard information 
 struct ComfortContribution {
     float lightContribution;
     float soundContribution;

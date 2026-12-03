@@ -1,6 +1,7 @@
 #include "sensors/temperature.h"
 #include "comfort_engine.h"
 #include <math.h>
+#include <algorithm>
 
 ComfortContribution comfort;
 
@@ -14,28 +15,30 @@ float calculateRawSensoryContribution(float currentValue, float lowThreshold, fl
     else if (currentValue > highThreshold) {
         rawContribution = abs(currentValue - highThreshold) / middleThreshold * 100.0f;
     }
+    rawContribution = std::clamp(rawContribution, 0.0f, 100.0f); // clamping the contribution to be within 0-100% range
     return rawContribution;
 }
 
 // applying trend and spike calculations to better reflect changing environmental conditions  
 float calculateSensoryContribution(float currentValue, float lowThreshold, float highThreshold, Trend trend, bool spikeDetected) {
-    float sensoryContribution = 0; 
+    float sensoryContribution = 0.0f; 
     // if value is moving in direction of trend and is not within thresholds trend lowers overall comfort 
     if (currentValue < lowThreshold) {
         sensoryContribution = calculateRawSensoryContribution(currentValue, lowThreshold, highThreshold);
         if (trend == DECREASING) {
-            sensoryContribution += 5; 
+            sensoryContribution += TREND_CONTRIBUTION; 
         }
     } else if (currentValue > highThreshold) {
          sensoryContribution = calculateRawSensoryContribution(currentValue, lowThreshold, highThreshold);
          if (trend == INCREASING) {
-            sensoryContribution += 5;
+            sensoryContribution += TREND_CONTRIBUTION;
          }
     }
     // decreasing comfort when spike is detected to make spike noticable 
     if (spikeDetected) {
-        sensoryContribution += 5; 
+        sensoryContribution += SPIKE_CONTRIBUTION; 
     }
+    sensoryContribution = std::clamp(sensoryContribution, 0.0f, 100.0f); // clamping the contribution to be within 0-100% range
     return sensoryContribution;
 }
 
@@ -49,20 +52,17 @@ float calculateOverallComfortScore(float lightContribution, float soundContribut
     else {
         overallComfortScore -= (lightContribution + soundContribution + temperatureContribution);
     }
-    // keeping comfort within logical limits 
-    if (overallComfortScore < 0.0f) {
-        overallComfortScore = 0.0f; 
-    }
+    overallComfortScore = std::clamp(overallComfortScore, 0.0f, 100.0f); // keeping comfort within logical limits 
     return overallComfortScore;
 }
 
-// assigning comfort level depending on sensory contribution 
+// assigning comfort level depending on contribution value
 ComfortLevel sensoryComfortLevel(float contribution) {
-    if (contribution < 5.0f) {
+    if (contribution < GOOD_COMFORT_THRESHOLD) {
         return GOOD;
-    } else if (contribution < 10.0f) {
+    } else if (contribution < MODERATE_COMFORT_THRESHOLD) {
         return MODERATE;
-    } else if (contribution < 25.0f) {
+    } else if (contribution < POOR_COMFORT_THRESHOLD) {
         return POOR;
     } else {
         return SEVERE;

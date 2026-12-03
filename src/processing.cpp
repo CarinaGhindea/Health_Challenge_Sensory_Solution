@@ -1,4 +1,3 @@
-#include <iostream> 
 #include "processing.h"
 
 SensorData light; 
@@ -21,11 +20,11 @@ float smoothData(const float history[], int size) {
 }
 
 // helper function for getTrend() 
-// calculates average between 3 adjacent values 
-// within the sensor history array
+// calculates the average of COMPARISON_AVERAGE_WINDOW 
+// number of values within the sensor history array
 float calculateComparisonAverage(const float history[], int startIndex) {
     float sum = 0;
-    for (int i = startIndex; i <= startIndex + 2; i++) {
+    for (int i = startIndex; i < startIndex + COMPARISON_AVERAGE_WINDOW; i++) {
         sum += history[i];
     }
     return sum / COMPARISON_AVERAGE_WINDOW;
@@ -36,9 +35,9 @@ float calculateComparisonAverage(const float history[], int startIndex) {
 Trend getTrend(const float history[], int size, float threshold) {
     int increasingCount = 0;
     int decreasingCount = 0;
-    for (int i = 0; i < size - 6; i++) { // indexes set to not leave array
+    for (int i = 0; i <= size - (2 * COMPARISON_AVERAGE_WINDOW); i++) { // indexes set to not leave array
         float avg1 = calculateComparisonAverage(history, i); 
-        float avg2 = calculateComparisonAverage(history, i + 4);
+        float avg2 = calculateComparisonAverage(history, i + COMPARISON_AVERAGE_WINDOW);
         // compares adjacent averages to the threshold 
         // and increases approriate count 
         if (avg1 < avg2 - threshold) { 
